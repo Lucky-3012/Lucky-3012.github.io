@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome — Sign Up or Log In</title>
+    <!-- Tailwind CSS for clean, modern, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased flex flex-col justify-between selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Subtle Decorative Background -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-indigo-100/70 blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-sky-100/70 blur-3xl"></div>
+    </div>
+
+    <!-- Custom Toast Notification Container (Replaces browser alert()) -->
+    <div id="toast-container" aria-live="polite" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- Main Centered Content Area -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden transition-all duration-300">
+            
+            <!-- Brand Header -->
+            <div class="pt-8 pb-4 px-6 sm:px-8 text-center">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-200 mb-4">
+                    <!-- Brand Emblem SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <h1 id="page-title" class="text-2xl font-bold tracking-tight text-slate-900">Create your account</h1>
+                <p id="page-subtitle" class="mt-1.5 text-sm text-slate-500">Get started in seconds. No credit card required.</p>
+            </div>
+
+            <!-- Mode Toggle Tabs (Sign Up / Log In) -->
+            <div id="auth-tabs" class="px-6 sm:px-8 mb-6">
+                <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl" role="tablist">
+                    <button type="button" id="tab-signup" role="tab" aria-selected="true" onclick="switchView('signup')"
+                        class="py-2.5 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        Sign Up
+                    </button>
+                    <button type="button" id="tab-login" role="tab" aria-selected="false" onclick="switchView('login')"
+                        class="py-2.5 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        Log In
+                    </button>
+                </div>
+            </div>
+
+            <!-- Social OAuth Section (Shown on Sign Up and Log In) -->
+            <div id="social-auth-section" class="px-6 sm:px-8">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <!-- Google Button -->
+                    <button type="button" onclick="handleSocialAuth('Google')"
+                        class="flex items-center justify-center gap-2 py-2.5 px-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-medium text-sm border border-slate-200 rounded-xl shadow-xs transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                        <span>Google</span>
+                    </button>
+
+                    <!-- Apple Button -->
+                    <button type="button" onclick="handleSocialAuth('Apple')"
+                        class="flex items-center justify-center gap-2 py-2.5 px-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-medium text-sm border border-slate-200 rounded-xl shadow-xs transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
+                            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+                        </svg>
+                        <span>Apple</span>
+                    </button>
+
+                    <!-- Microsoft Button -->
+                    <button type="button" onclick="handleSocialAuth('Microsoft')"
+                        class="flex items-center justify-center gap-2 py-2.5 px-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-medium text-sm border border-slate-200 rounded-xl shadow-xs transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#F25022" d="M1 1h10.5v10.5H1z"/>
+                            <path fill="#00A4EF" d="M1 12.5h10.5V23H1z"/>
+                            <path fill="#7FBA00" d="M12.5 1H23v10.5H12.5z"/>
+                            <path fill="#FFB900" d="M12.5 12.5H23V23H12.5z"/>
+                        </svg>
+                        <span>Microsoft</span>
+                    </button>
+                </div>
+
+                <!-- Divider -->
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                        <div class="w-full border-t border-slate-200"></div>
+                    </div>
+                    <div class="relative flex justify-center text-xs uppercase tracking-wider">
+                        <span class="px-3 bg-white text-slate-400 font-medium">Or continue with email</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 1: SIGN UP FORM -->
+            <form id="form-signup" novalidate class="px-6 sm:px-8 pb-8 space-y-4">
+                <!-- Full Name / Username -->
+                <div>
+                    <label for="signup-name" class="block text-sm font-medium text-slate-700 mb-1">Full Name or Username</label>
+                    <input type="text" id="signup-name" name="name" required autocomplete="name" placeholder="alex_morgan"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                    <p id="signup-name-error" class="hidden mt-1 text-xs text-rose-600"></p>
+                </div>
+
+                <!-- Email Address -->
+                <div>
+                    <label for="signup-email" class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+                    <input type="email" id="signup-email" name="email" required autocomplete="email" placeholder="alex@yourdomain.com"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                    <p id="signup-email-error" class="hidden mt-1 text-xs text-rose-600"></p>
+                </div>
+
+                <!-- Password + Toggle + Strength Meter -->
+                <div>
+                    <label for="signup-password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="signup-password" name="password" required autocomplete="new-password" placeholder="Create a strong password"
+                            oninput="evaluatePasswordStrength(this.value)"
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                        <button type="button" onclick="togglePasswordVisibility('signup-password', this)" aria-label="Toggle password visibility"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                            <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                            <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <!-- Password Strength Indicator -->
+                    <div class="mt-2">
+                        <div class="flex gap-1.5 h-1.5">
+                            <div id="strength-bar-1" class="flex-1 rounded-full bg-slate-200 transition-colors duration-300"></div>
+                            <div id="strength-bar-2" class="flex-1 rounded-full bg-slate-200 transition-colors duration-300"></div>
+                            <div id="strength-bar-3" class="flex-1 rounded-full bg-slate-200 transition-colors duration-300"></div>
+                            <div id="strength-bar-4" class="flex-1 rounded-full bg-slate-200 transition-colors duration-300"></div>
+                        </div>
+                        <p id="strength-text" class="mt-1 text-xs text-slate-400">Use at least 8 characters with letters & numbers.</p>
+                    </div>
+                    <p id="signup-password-error" class="hidden mt-1 text-xs text-rose-600"></p>
+                </div>
+
+                <!-- Terms & Conditions Checkbox -->
+                <div class="pt-1">
+                    <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="signup-terms" required
+                            class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs text-slate-600 leading-relaxed">
+                            I agree to the <a href="#terms" onclick="event.preventDefault(); showToast('Terms of Service modal placeholder.', 'info')" class="font-medium text-indigo-600 hover:text-indigo-500 underline">Terms of Service</a> and <a href="#privacy" onclick="event.preventDefault(); showToast('Privacy Policy modal placeholder.', 'info')" class="font-medium text-indigo-600 hover:text-indigo-500 underline">Privacy Policy</a>.
+                        </span>
+                    </label>
+                    <p id="signup-terms-error" class="hidden mt-1 text-xs text-rose-600"></p>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="btn-signup-submit"
+                    class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-200 transition-all duration-150 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    <span>Create Account</span>
+                </button>
+            </form>
+
+            <!-- VIEW 2: LOG IN FORM (Hidden by default) -->
+            <form id="form-login" novalidate class="hidden px-6 sm:px-8 pb-8 space-y-4">
+                <!-- Email or Username -->
+                <div>
+                    <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1">Email or Username</label>
+                    <input type="text" id="login-email" name="email" required autocomplete="username" placeholder="alex@yourdomain.com"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                    <p id="login-email-error" class="hidden mt-1 text-xs text-rose-600"></p>
+                </div>
+
+                <!-- Password + Forgot Password Link -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="login-password" class="block text-sm font-medium text-slate-700">Password</label>
+                        <button type="button" onclick="switchView('forgot')"
+                            class="text-xs font-medium text-indigo-600 hover:text-indigo-500 focus:outline-none focus:underline">
+                            Forgot password?
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="login-password" name="password" required autocomplete="current-password" placeholder="Enter your password"
+                            class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                        <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Toggle password visibility"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                            <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                            <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <p id="login-password-error" class="hidden mt-1 text-xs text-rose-600"></p>
+                </div>
+
+                <!-- Remember Me -->
+                <div class="flex items-center justify-between pt-1">
+                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="login-remember" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs text-slate-600">Keep me signed in for 30 days</span>
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="btn-login-submit"
+                    class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-200 transition-all duration-150 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    <span>Log In</span>
+                </button>
+            </form>
+
+            <!-- VIEW 3: FORGOT PASSWORD FORM (Hidden by default) -->
+            <form id="form-forgot" novalidate class="hidden px-6 sm:px-8 pb-8 space-y-4">
+                <div>
+                    <label for="forgot-email" class="block text-sm font-medium text-slate-700 mb-1">Account Email Address</label>
+                    <input type="email" id="forgot-email" name="email" required autocomplete="email" placeholder="alex@yourdomain.com"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                    <p id="forgot-email-error" class="hidden mt-1 text-xs text-rose-600"></p>
+                </div>
+
+                <button type="submit" id="btn-forgot-submit"
+                    class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-200 transition-all duration-150 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    <span>Send Reset Link</span>
+                </button>
+
+                <div class="text-center pt-2">
+                    <button type="button" onclick="switchView('login')"
+                        class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors focus:outline-none">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        <span>Back to Log In</span>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </main>
+
+    <!-- Footer showing active domain dynamically -->
+    <footer class="py-5 px-4 text-center text-xs text-slate-400">
+        <p>&copy; <span id="current-year"></span> <span id="domain-display" class="font-medium text-slate-500">YourDomain.com</span>. All rights reserved.</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Set current year and automatically display the hosted domain name
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        const hostname = window.location.hostname;
+        if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
+            document.getElementById('domain-display').textContent = hostname;
+        }
+
+        /**
+         * Switch between 'signup', 'login', and 'forgot' views
+         */
+        function switchView(view) {
+            const title = document.getElementById('page-title');
+            const subtitle = document.getElementById('page-subtitle');
+            const tabs = document.getElementById('auth-tabs');
+            const socialSection = document.getElementById('social-auth-section');
+            const tabSignup = document.getElementById('tab-signup');
+            const tabLogin = document.getElementById('tab-login');
+
+            const formSignup = document.getElementById('form-signup');
+            const formLogin = document.getElementById('form-login');
+            const formForgot = document.getElementById('form-forgot');
+
+            // Hide all forms and clear validation messages
+            formSignup.classList.add('hidden');
+            formLogin.classList.add('hidden');
+            formForgot.classList.add('hidden');
+            clearAllErrors();
+
+            if (view === 'signup') {
+                title.textContent = 'Create your account';
+                subtitle.textContent = 'Get started in seconds. No credit card required.';
+                tabs.classList.remove('hidden');
+                socialSection.classList.remove('hidden');
+                formSignup.classList.remove('hidden');
+
+                // Update Tab Styles
+                tabSignup.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+                tabSignup.classList.remove('text-slate-600', 'font-medium');
+                tabSignup.setAttribute('aria-selected', 'true');
+
+                tabLogin.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+                tabLogin.classList.add('text-slate-600', 'font-medium');
+                tabLogin.setAttribute('aria-selected', 'false');
+
+            } else if (view === 'login') {
+                title.textContent = 'Welcome back';
+                subtitle.textContent = 'Enter your credentials to access your account.';
+                tabs.classList.remove('hidden');
+                socialSection.classList.remove('hidden');
+                formLogin.classList.remove('hidden');
+
+                // Update Tab Styles
+                tabLogin.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+                tabLogin.classList.remove('text-slate-600', 'font-medium');
+                tabLogin.setAttribute('aria-selected', 'true');
+
+                tabSignup.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+                tabSignup.classList.add('text-slate-600', 'font-medium');
+                tabSignup.setAttribute('aria-selected', 'false');
+
+            } else if (view === 'forgot') {
+                title.textContent = 'Reset your password';
+                subtitle.textContent = "Enter your email and we'll send you a recovery link.";
+                tabs.classList.add('hidden');
+                socialSection.classList.add('hidden');
+                formForgot.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Toggle password input between plain text and masked bullets
+         */
+        function togglePasswordVisibility(inputId, buttonEl) {
+            const input = document.getElementById(inputId);
+            const eyeOpen = buttonEl.querySelector('.eye-open');
+            const eyeClosed = buttonEl.querySelector('.eye-closed');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeOpen.classList.add('hidden');
+                eyeClosed.classList.remove('hidden');
+            } else {
+                input.type = 'password';
+                eyeOpen.classList.remove('hidden');
+                eyeClosed.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Real-time password strength checker for Sign Up
+         */
+        function evaluatePasswordStrength(password) {
+            const bars = [
+                document.getElementById('strength-bar-1'),
+                document.getElementById('strength-bar-2'),
+                document.getElementById('strength-bar-3'),
+                document.getElementById('strength-bar-4')
+            ];
+            const label = document.getElementById('strength-text');
+
+            let score = 0;
+            if (password.length >= 8) score++;
+            if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+            if (/\d/.test(password)) score++;
+            if (/[^A-Za-z0-9]/.test(password)) score++;
+
+            const colors = ['bg-rose-500', 'bg-amber-500', 'bg-sky-500', 'bg-emerald-500'];
+            const messages = [
+                'Weak — add more characters or numbers.',
+                'Fair — add uppercase letters or symbols.',
+                'Good — almost there!',
+                'Strong password.'
+            ];
+
+            bars.forEach((bar, index) => {
+                bar.className = 'flex-1 rounded-full transition-colors duration-300 ' +
+                    (password.length > 0 && index < score ? colors[score - 1] : 'bg-slate-200');
+            });
+
+            if (password.length === 0) {
+                label.textContent = 'Use at least 8 characters with letters & numbers.';
+                label.className = 'mt-1 text-xs text-slate-400';
+            } else {
+                label.textContent = messages[Math.max(0, score - 1)];
+                label.className = 'mt-1 text-xs font-medium ' + (score >= 3 ? 'text-emerald-600' : 'text-slate-600');
+            }
+        }
+
+        /**
+         * Helper functions for inline field errors
+         */
+        function setFieldError(errorId, message) {
+            const el = document.getElementById(errorId);
+            if (el) {
+                el.textContent = message;
+                el.classList.remove('hidden');
+            }
+        }
+
+        function clearAllErrors() {
+            document.querySelectorAll('[id$="-error"]').forEach(el => {
+                el.textContent = '';
+                el.classList.add('hidden');
+            });
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        /**
+         * Button loading state helper
+         */
+        function setButtonLoading(buttonId, isLoading, defaultText) {
+            const btn = document.getElementById(buttonId);
+            if (!btn) return;
+            btn.disabled = isLoading;
+            if (isLoading) {
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+                btn.innerHTML = `
+                    <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Processing...</span>
+                `;
+            } else {
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                btn.innerHTML = `<span>${defaultText}</span>`;
+            }
+        }
+
+        /**
+         * Custom Toast Notification Banner (No native alert())
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-rose-900 text-white border-rose-700',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+
+            const icons = {
+                success: '<svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>',
+                error: '<svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>',
+                info: '<svg class="w-5 h-5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-0 opacity-100 ${styles[type] || styles.info}`;
+            toast.innerHTML = `${icons[type] || icons.info}<span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        /**
+         * =====================================================================
+         * AUTHENTICATION HANDLERS
+         * Note: GitHub Pages hosts static HTML/CSS/JS. To store real users and
+         * enable OAuth (Google/Apple/Microsoft), connect these handlers to an
+         * authentication service like Firebase Auth, Supabase, or Auth0.
+         * =====================================================================
+         */
+
+        // 1. Handle Sign Up Submission
+        document.getElementById('form-signup').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearAllErrors();
+
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const termsAccepted = document.getElementById('signup-terms').checked;
+
+            let isValid = true;
+            if (name.length < 2) {
+                setFieldError('signup-name-error', 'Please enter your full name or username.');
+                isValid = false;
+            }
+            if (!isValidEmail(email)) {
+                setFieldError('signup-email-error', 'Please enter a valid email address.');
+                isValid = false;
+            }
+            if (password.length < 8) {
+                setFieldError('signup-password-error', 'Password must be at least 8 characters long.');
+                isValid = false;
+            }
+            if (!termsAccepted) {
+                setFieldError('signup-terms-error', 'You must agree to the Terms of Service.');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            setButtonLoading('btn-signup-submit', true, 'Create Account');
+
+            // REPLACE THIS TIMEOUT WITH YOUR REAL AUTH API CALL (e.g., supabase.auth.signUp or createUserWithEmailAndPassword)
+            setTimeout(() => {
+                setButtonLoading('btn-signup-submit', false, 'Create Account');
+                showToast(`Account created for ${name}! Check ${email} to verify.`, 'success');
+                this.reset();
+                evaluatePasswordStrength('');
+            }, 1000);
+        });
+
+        // 2. Handle Log In Submission
+        document.getElementById('form-login').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearAllErrors();
+
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            let isValid = true;
+            if (!email) {
+                setFieldError('login-email-error', 'Please enter your email or username.');
+                isValid = false;
+            }
+            if (!password) {
+                setFieldError('login-password-error', 'Please enter your password.');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            setButtonLoading('btn-login-submit', true, 'Log In');
+
+            // REPLACE THIS TIMEOUT WITH YOUR REAL AUTH API CALL (e.g., supabase.auth.signInWithPassword)
+            setTimeout(() => {
+                setButtonLoading('btn-login-submit', false, 'Log In');
+                showToast(`Welcome back! Signed in as ${email}.`, 'success');
+                // Example redirect after login:
+                // window.location.href = '/dashboard.html';
+            }, 1000);
+        });
+
+        // 3. Handle Forgot Password Submission
+        document.getElementById('form-forgot').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearAllErrors();
+
+            const email = document.getElementById('forgot-email').value.trim();
+            if (!isValidEmail(email)) {
+                setFieldError('forgot-email-error', 'Please enter a valid email address.');
+                return;
+            }
+
+            setButtonLoading('btn-forgot-submit', true, 'Send Reset Link');
+
+            // REPLACE THIS TIMEOUT WITH YOUR REAL PASSWORD RESET CALL (e.g., sendPasswordResetEmail)
+            setTimeout(() => {
+                setButtonLoading('btn-forgot-submit', false, 'Send Reset Link');
+                showToast(`Password reset link sent to ${email}.`, 'success');
+                this.reset();
+                switchView('login');
+            }, 1000);
+        });
+
+        // 4. Handle Social OAuth Buttons (Google, Apple, Microsoft)
+        function handleSocialAuth(provider) {
+            showToast(`Connecting to ${provider} OAuth...`, 'info');
+            
+            // REPLACE THIS WITH YOUR OAUTH PROVIDER REDIRECT / POPUP:
+            // Example (Supabase): supabase.auth.signInWithOAuth({ provider: provider.toLowerCase() })
+            // Example (Firebase): signInWithPopup(auth, new GoogleAuthProvider())
+            setTimeout(() => {
+                showToast(`${provider} authentication ready to connect to your auth backend.`, 'success');
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
